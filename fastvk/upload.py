@@ -24,8 +24,8 @@ def _attachment_string(prefix: str, media: dict[str, Any]) -> str:
 
 
 class _StreamingFilePayload(aiohttp.payload.AsyncIterablePayload):
-    def __init__(self, stream: BinaryIO, size: int | None) -> None:
-        super().__init__(read_chunks(stream))
+    def __init__(self, stream: BinaryIO, size: int | None, *, content_type: str) -> None:
+        super().__init__(read_chunks(stream), content_type=content_type)
         self._size = size
 
 
@@ -270,12 +270,15 @@ class Uploader:
         field_name: str,
     ) -> dict:
         session = await self.bot._get_session()
+        mime_type = mimetypes.guess_type(filename)[0] or "application/octet-stream"
         form_data = aiohttp.FormData()
         form_data.add_field(
             field_name,
-            _StreamingFilePayload(stream, await run_io(lambda: _remaining_size(stream))),
+            _StreamingFilePayload(
+                stream, await run_io(lambda: _remaining_size(stream)), content_type=mime_type,
+            ),
             filename=filename,
-            content_type=mimetypes.guess_type(filename)[0] or "application/octet-stream",
+            content_type=mime_type,
         )
 
         async with session.post(upload_url, data=form_data) as resp:
