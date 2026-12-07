@@ -34,6 +34,8 @@ async def photo(
     peer_id: int,
     file: str | Path | BinaryIO,
     filename: str | None = None,
+    *,
+    group_id: int | None = None,
 ) -> str
 ```
 
@@ -46,6 +48,7 @@ Uploads a photo for sending in messages.
 | `peer_id` | `int` | Destination peer ID (user or chat) |
 | `file` | `str | Path | BinaryIO` | Path to image file or file-like object |
 | `filename` | `str | None` | Filename (required for file-like objects) |
+| `group_id` | `int | None` | Upload for this community instead of the recipient |
 
 **Returns:**
 

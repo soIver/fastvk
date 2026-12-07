@@ -34,6 +34,8 @@ async def photo(
     peer_id: int,
     file: str | Path | BinaryIO,
     filename: str | None = None,
+    *,
+    group_id: int | None = None,
 ) -> str
 ```
 
@@ -46,6 +48,7 @@ async def photo(
 | `peer_id` | `int` | ID получателя (пользователя или беседы) |
 | `file` | `str | Path | BinaryIO` | Путь к файлу изображения или file-объект |
 | `filename` | `str | None` | Имя файла (обязательно для file-объектов) |
+| `group_id` | `int | None` | Загрузить для сообщества вместо конкретного получателя |
 
 **Возвращает:**
 

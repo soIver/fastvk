@@ -15,7 +15,8 @@ class PhotosGetMessagesUploadServer(VKMethod[dict]):
     __returning__ = dict
     __api_method__ = "photos.getMessagesUploadServer"
 
-    peer_id: int
+    peer_id: int | None = None
+    group_id: int | None = None
 
 
 class PhotosSaveMessagesPhoto(VKMethod[list]):

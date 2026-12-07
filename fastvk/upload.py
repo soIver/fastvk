@@ -79,6 +79,8 @@ class Uploader:
         peer_id: int,
         file: str | Path | BinaryIO,
         filename: str | None = None,
+        *,
+        group_id: int | None = None,
     ) -> str:
         """
         Upload a photo for sending in messages.
@@ -86,6 +88,7 @@ class Uploader:
         :param peer_id: Destination peer ID (user or chat)
         :param file: Path to image file, or file-like object
         :param filename: Custom filename (required if ``file`` is a file-like object)
+        :param group_id: Upload for this community instead of a specific recipient
         :return: Attachment string like ``photo123456_789012``, including ``access_key`` if present
 
         ```python
@@ -98,7 +101,10 @@ class Uploader:
         ```
         """
 
-        server_data = await self.bot(PhotosGetMessagesUploadServer(peer_id=peer_id))
+        server_data = await self.bot(PhotosGetMessagesUploadServer(
+            peer_id=peer_id if group_id is None else None,
+            group_id=group_id,
+        ))
         upload_url = server_data["upload_url"]
 
         uploaded = await self._upload_file(upload_url, file, filename, field_name="photo")

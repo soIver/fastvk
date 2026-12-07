@@ -10,6 +10,26 @@ from fastvk import Uploader
 from fastvk.api.client import Bot
 
 
+@pytest.mark.parametrize("group_id", [None, 123])
+async def test_photo_upload_targets_the_selected_recipient_or_community(
+    group_id: int | None, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    bot = Bot(token="test-token")
+    call = AsyncMock(side_effect=[
+        {"upload_url": "https://upload.example.test"},
+        [{"owner_id": -123, "id": 456, "access_key": "secret"}],
+    ])
+    monkeypatch.setattr(bot, "_call", call)
+    uploader = Uploader(bot)
+    monkeypatch.setattr(uploader, "_upload_file", AsyncMock(return_value={
+        "photo": "uploaded-photo", "server": 1, "hash": "hash",
+    }))
+    result = await uploader.photo(42, BytesIO(b"media"), "photo.jpg", group_id=group_id)
+    assert result == "photo-123_456_secret"
+    parameters = call.await_args_list[0].kwargs
+    assert parameters == ({"peer_id": 42} if group_id is None else {"group_id": 123})
+
+
 @pytest.mark.parametrize(
     ("method", "saved_type", "prefix"),
     [
